@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Details - MobileFix</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 0;
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .navbar-menu a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 8px 12px;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+
+        .navbar-menu a:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .breadcrumb {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .page-header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+        }
+
+        .page-header h2 {
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-in-progress {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-ready {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-delivered {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-canceled {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .details-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .details-section h3 {
+            color: #667eea;
+            font-size: 16px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .detail-item {
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 15px;
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #999;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            color: #333;
+            font-size: 14px;
+        }
+
+        .description-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            color: white;
+            text-decoration: none;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+            color: #333;
+            text-decoration: none;
+        }
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .alert-info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-size: 12px;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1><i class="fas fa-tools"></i> MobileFix</h1>
+        <div class="navbar-menu">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/orders">Orders</a>
+            <span style="color: white;">Welcome, <b sec:authentication="principal.username">User</b></span>
+            <form th:action="@{/logout}" method="post" style="display: inline;">
+                <button type="submit" class="logout-btn">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="/dashboard"><i class="fas fa-home"></i> Dashboard</a> /
+            <a href="/orders"><i class="fas fa-list"></i> Orders</a> /
+            <span><i class="fas fa-file"></i> Order Details</span>
+        </div>
+
+        <div class="page-header">
+            <div>
+                <h2><i class="fas fa-file-alt"></i> Order #<span th:text="${order.id}">-</span></h2>
+                <p style="color: #999; margin-top: 5px;" th:text="'Created: ' + ${#temporals.format(order.createdDate, 'yyyy-MM-dd HH:mm')}">-</p>
+            </div>
+            <span th:class="'status-badge status-' + ${order.status.toLowerCase()}"
+                  th:text="${order.status}">-</span>
+        </div>
+
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> 
+            <strong>Tip:</strong> You can also view this order via the REST API at <code th:text="'/api/orders/' + ${order.id}">-</code>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="details-section">
+            <h3><i class="fas fa-briefcase"></i> Order Summary</h3>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <div class="detail-label">Order ID</div>
+                    <div class="detail-value" th:text="${order.id}">-</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Status</div>
+                    <div class="detail-value">
+                        <span th:class="'status-badge status-' + ${order.status.toLowerCase()}"
+                              th:text="${order.status}">-</span>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Created Date</div>
+                    <div class="detail-value" th:text="${#temporals.format(order.createdDate, 'yyyy-MM-dd HH:mm')}">-</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Last Updated</div>
+                    <div class="detail-value" th:text="${#temporals.format(order.updatedDate, 'yyyy-MM-dd HH:mm')}">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Device Information -->
+        <div class="details-section">
+            <h3><i class="fas fa-mobile-alt"></i> Device Information</h3>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <div class="detail-label">Device</div>
+                    <div class="detail-value" th:text="${order.deviceName}">-</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Serial Number</div>
+                    <div class="detail-value" th:text="${order.serialNumber != null ? order.serialNumber : 'N/A'}">-</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">IMEI Number</div>
+                    <div class="detail-value" th:text="${order.imei != null ? order.imei : 'N/A'}">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Issue Description -->
+        <div class="details-section">
+            <h3><i class="fas fa-exclamation-circle"></i> Issue Description</h3>
+            <div class="description-box">
+                <p th:text="${order.issueDescription}" style="margin: 0;">-</p>
+            </div>
+        </div>
+
+        <!-- Customer Information -->
+        <div class="details-section">
+            <h3><i class="fas fa-user"></i> Customer Information</h3>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <div class="detail-label">Customer</div>
+                    <div class="detail-value" th:text="${order.userName}">-</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Phone</div>
+                    <div class="detail-value" th:text="${order.contactPhone != null ? order.contactPhone : 'N/A'}">-</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Email</div>
+                    <div class="detail-value" th:text="${order.contactEmail != null ? order.contactEmail : 'N/A'}">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technician Information (if assigned) -->
+        <div class="details-section" th:if="${order.technicianName != null}">
+            <h3><i class="fas fa-tools"></i> Technician Information</h3>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <div class="detail-label">Assigned Technician</div>
+                    <div class="detail-value" th:text="${order.technicianName}">-</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Technical Notes</div>
+                    <div class="detail-value" th:text="${order.techNotes != null ? order.techNotes : 'None yet'}">-</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Estimated Repair Date</div>
+                    <div class="detail-value" th:text="${order.estimatedRepairDate != null ? #temporals.format(order.estimatedRepairDate, 'yyyy-MM-dd') : 'TBD'}">-</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <a href="/orders" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Orders
+            </a>
+            <sec:authorize access="hasRole('TECH') or hasRole('ADMIN')">
+                <a th:href="@{/orders/{id}/edit(id=${order.id})}" class="btn btn-primary">
+                    <i class="fas fa-edit"></i> Update Status
+                </a>
+            </sec:authorize>
+            <sec:authorize access="hasRole('ADMIN')">
+                <a th:href="@{/orders/{id}/delete(id=${order.id})}" class="btn btn-danger" onclick="return confirm('Are you sure?')" style="background: #dc3545;">
+                    <i class="fas fa-trash"></i> Delete Order
+                </a>
+            </sec:authorize>
+        </div>
+
+        <div class="footer">
+            <p>&copy; 2025 MobileFix. All rights reserved. | API Endpoint: <code th:text="'GET /api/orders/' + ${order.id}">-</code></p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
